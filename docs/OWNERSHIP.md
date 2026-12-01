@@ -31,6 +31,23 @@ resolving.
 Beco's own Google account and becointeriorsdev@gmail.com are different things and stay that
 way. GA4, Search Console and the Business Profile must live under Beco's real account.
 
+### Zoho Mail DNS
+
+Moved from the Truehost cPanel zone to Cloudflare on 9 November 2026. Only the MX records came
+across at first, which put Beco's mail in spam. Records the zone must carry for Zoho:
+
+| Name | Type | Value |
+|---|---|---|
+| `beco.co.ke` | MX | `mx.zoho.com` 10, `mx2.zoho.com` 20, `mx3.zoho.com` 50 |
+| `beco.co.ke` | TXT | `v=spf1 include:zoho.com ~all` |
+| `beco.co.ke` | TXT | `zoho-verification=zb90902007.zmverify.zoho.com` |
+| `zmail._domainkey` | TXT | Zoho DKIM public key, selector `zmail`. Copy from Zoho Mail Admin, Domains, Email Configuration, DKIM, or from the old Truehost zone |
+| `_dmarc` | TXT | `v=DMARC1; p=quarantine; sp=quarantine; fo=1; adkim=r; aspf=r` |
+
+The verification TXT is Beco's proof of domain ownership to Zoho. Keep it: Zoho support asks
+for it when recovering a super admin account, and the person who set up Zoho no longer has the
+login. Resend's records (`send`, `rsend`, `resend._domainkey`) are separate and unaffected.
+
 ## Held by Brightex
 
 Two things and nothing else.
