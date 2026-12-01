@@ -4,25 +4,32 @@
 <meta charset="utf-8">
 <title>Beco Platform: Technical Handbook</title>
 <link rel="stylesheet" href="handbook.css">
+<style>
+  @page {
+    @top-right { content: "Technical handbook"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; vertical-align: bottom; padding-bottom: 2mm; border-bottom: 0.5pt solid #DCDEE3; }
+    @bottom-center { content: "BRX-BEC-2026-04"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; }
+  }
+  @page :first { @top-right { content: none; border-bottom: none; } @bottom-center { content: "BRX-BEC-2026-04"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; } }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 </head>
 <body>
 
 <section class="cover">
-  <div class="photo" style="background-image:url('../../apps/storefront/public/site-photos/kitchen-charcoal-island.webp')"></div>
-  <div class="shade"></div>
-  <div class="inner">
-    <div class="brand"><img src="../../apps/storefront/public/logo-lockup-white.png" alt="Beco Interiors"></div>
-    <div class="eyebrow">Technical handbook, for developers</div>
-    <h1>The Beco platform,<br>from the inside</h1>
+  <div class="brand-bar"><img class="bx" src="../client/theme/assets/brightex-logo.png" alt="Brightex Solutions"><img class="client" src="../client/theme/assets/beco-logo.png" alt="Beco Interiors"></div>
+  <div class="body">
+    <div class="eyebrow">Brightex Solutions · Prepared for Beco Interiors</div>
+    <h1>Beco platform technical handbook</h1>
+    <div class="accent"></div>
     <p class="lede">Architecture, data model, access control, the flows that matter, and how a change reaches production. Written so a developer new to the codebase can take it over.</p>
-    <div class="meta">
-      <div><b>Prepared for</b>Beco Interiors</div>
-      <div><b>Prepared by</b>Brightex Solutions</div>
-      <div><b>Date</b>9 November 2026</div>
-      <div><b>Reference</b>BEC-2026-004, release 23</div>
+  </div>
+  <div class="foot">
+    <div class="meta-grid">
+      <div><span>Document ID</span><b>BRX-BEC-2026-04</b></div>
+      <div><span>Version</span><b>1.0</b></div>
+      <div><span>Date</span><b>1 December 2026</b></div>
+      <div><span>Prepared by</span><b>Brightex Solutions</b></div>
     </div>
-    <div class="confid">Confidential: prepared for Beco Interiors and the developers it appoints</div>
   </div>
 </section>
 
@@ -157,7 +164,7 @@ flowchart TB
     <tr><td>packages/supabase-client</td><td>Browser, server and admin clients. The admin (service role) client is server only.</td></tr>
     <tr><td>packages/types</td><td>Database types (<code>pnpm db:types</code>) and enums such as <code>DASHBOARD_MODULES</code>.</td></tr>
     <tr><td>tools/drive-import</td><td>The Drive to R2 catalogue importer, run in GitHub Actions or by hand (<code>pnpm drive:import</code>).</td></tr>
-    <tr><td>tools/setup, tools/backup</td><td>Env linking on install, the type floor check, the secret scan and the CSP test.</td></tr>
+    <tr><td>tools/setup, tools/backup</td><td>Env linking on install, the type floor check, the secret scan, the CSP test, and the twice weekly database backup.</td></tr>
     <tr><td>supabase/</td><td>74 migration files (01 to 75, no 29), 51 pgTAP test files, <code>seed.sql</code> with fictional data only.</td></tr>
     <tr><td>docs/</td><td>Committed documentation. <code>files/</code> and <code>_incoming/</code> are gitignored internal material.</td></tr>
   </table>
@@ -403,7 +410,7 @@ flowchart TB
     <li><b>Storefront Git integration still on.</b> Vercel deploys <code>beco-interiors</code> by itself on every merge to main, against D45. Until it is disconnected, migrate before merging, never after. The dashboard deploys only from an export.</li>
     <li><b>Planned, not yet working:</b> <code>deploy-production.yml</code> (staging migrate, approval, production) needs the Supabase secrets in GitHub and required reviewers on the Production environment.</li>
     <li><b>Rollback.</b> Code: promote the previous Vercel deployment, seconds. Database: forward only; reverse with a new migration, with the dump as the floor. If both, roll the code back first.</li>
-    <li><b>Backups.</b> Manual dumps before every production migration. The nightly encrypted backup to Drive in the plan is not yet built, and no restore drill is recorded.</li>
+    <li><b>Backups.</b> <code>.github/workflows/backup.yml</code> runs Monday and Thursday at 02:30 EAT: <code>tools/backup/dump.sh</code> dumps the public schema and auth data, checks both with <code>backup:verify</code>, encrypts with age, and <code>backup:upload</code> puts the archive in <code>BECO BACKUPS</code> in Beco’s Drive, 8 weeks kept. Setup and restore: <code>DEPLOYMENT.md</code> 3.13. A manual dump is still taken before every production migration.</li>
     <li><b>Health.</b> <code>/api/health</code> on both apps; failures email Brightex through <code>/api/ops-alert</code>. Keep alive jobs on cron-job.org and uptime monitors on UptimeRobot are still to be created and confirmed: staging pausing twice shows nothing keeps it awake.</li>
   </ul>
 </div>
@@ -459,11 +466,11 @@ flowchart TB
     <tr><th style="width:26%">Area</th><th>Open item</th></tr>
     <tr><td>Releases</td><td>GitHub lacks the Supabase secrets and Production reviewers, so the Actions deploy cannot migrate; releases are manual (section 09).</td></tr>
     <tr><td>Staging</td><td><code>staging.beco.co.ke</code> not in DNS; dashboard Preview lacks R2 keys; staging needs a reseed; paused, behind production at migration 72.</td></tr>
-    <tr><td>Hosting</td><td>The shared Brightex Vercel team hit its free tier limits on 26 October. Preferred route: Beco's own Vercel Pro account, about USD 20 a month (<code>HANDOVER.md</code> section 4). A VPS is the fallback (<code>VPS-MIGRATION.md</code>). The storefront's Git integration is still to be disconnected.</td></tr>
-    <tr><td>Email</td><td>Found on 9 November: the apex MX mixes Zoho with the old Workplace Pro Email hosts at equal priority, SPF names the old provider and not Zoho, and there is no Zoho DKIM record, under DMARC <code>p=quarantine</code>. Resend (quote emails) is unaffected.</td></tr>
+    <tr><td>Hosting</td><td>Both apps run on Brightex’s Vercel account, billed to Beco at USD 23 a month; watch its usage limits. Moving to an account in Beco’s name is the handover route (<code>HANDOVER.md</code> section 4); a VPS is the fallback (<code>VPS-MIGRATION.md</code>). The storefront’s Git integration is still to be disconnected.</td></tr>
+    <tr><td>Email</td><td>Resolved 9 November: MX is Zoho only, SPF is <code>include:zoho.com</code>, the Zoho DKIM key (selector <code>zmail</code>) and the <code>zoho-verification</code> record were restored from the old Truehost zone, and mail from beco.co.ke passes SPF, DKIM and DMARC. Records listed in <code>OWNERSHIP.md</code>.</td></tr>
     <tr><td>Images</td><td>R2 CORS and lifecycle rules; <code>img.beco.co.ke</code> (still does not resolve, so every photograph streams through <code>/api/img</code>); <code>R2_ACCOUNT_ID</code> as a plain variable (D150).</td></tr>
     <tr><td>Import</td><td><code>GITHUB_ACTIONS_TOKEN</code> not set, so the dashboard has never dispatched an import.</td></tr>
-    <tr><td>Resilience</td><td>Nightly backup workflow not built; <code>backup:verify</code> script missing; no restore drill recorded; monitors to confirm.</td></tr>
+    <tr><td>Resilience</td><td>No restore drill recorded yet for the twice weekly backup; monitors to confirm.</td></tr>
     <tr><td>Security</td><td>No MFA; <code>'unsafe-inline'</code> scripts; in memory rate limiting; Cloudflare edge rule to confirm; check production for anonymous orders before migration 63.</td></tr>
     <tr><td>Release</td><td>D163 and migration 75 (sale percent off) are on <code>dev</code>, waiting for the next release.</td></tr>
     <tr><td>Product</td><td>An end to end production quote with its email; real phone QA including the board's press and hold; Search Console under Beco's account.</td></tr>
@@ -525,6 +532,7 @@ pnpm build</pre>
   <p class="small muted">The full list, D1 to D163, is in <code>docs/DECISIONS.md</code>, with the earliest decisions summarised in <code>files/BUILD-PLAN.md</code>.</p>
 </div>
 
+<div class="contact"><b>Questions about this document:</b> Godwin Ochieng, Brightex Solutions · info.brightexsolutions@gmail.com · +254 741 980 127 · brightexsolutions.co.ke</div>
 </td></tr></tbody>
 </table>
 
@@ -535,19 +543,19 @@ mermaid.initialize({
   securityLevel: 'loose',
   flowchart: { curve: 'basis', padding: 12, htmlLabels: true },
   themeVariables: {
-    fontFamily: 'Titillium Web, Helvetica, Arial, sans-serif',
+    fontFamily: 'Carlito, Calibri, Helvetica, Arial, sans-serif',
     fontSize: '13px',
     primaryColor: '#ffffff',
-    primaryBorderColor: '#101820',
-    primaryTextColor: '#101820',
+    primaryBorderColor: '#1B2333',
+    primaryTextColor: '#1B2333',
     lineColor: '#6b757f',
     secondaryColor: '#f6f7f8',
     tertiaryColor: '#ffffff',
     clusterBkg: '#ffffff',
     clusterBorder: '#d7dce0',
-    actorBkg: '#101820',
+    actorBkg: '#1B2333',
     actorTextColor: '#ffffff',
-    actorBorder: '#101820',
+    actorBorder: '#1B2333',
     signalColor: '#333d47',
     noteBkgColor: '#fdf3e2'
   }
