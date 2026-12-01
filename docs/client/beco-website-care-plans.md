@@ -5,7 +5,7 @@ client: Beco Interiors
 client_logo: theme/assets/beco-logo.png
 docid: BRX-BEC-2026-02
 version: "1.0"
-date: 1 December 2026
+date: 10 November 2026
 author: Brightex Solutions
 cover: true
 ---
@@ -218,7 +218,7 @@ Tick one plan and one domain option, then sign and return this page to Brightex.
 <div class="form-row"><div class="box"></div><div class="label"><b>Brightex renews on Beco's behalf</b><span>KES 1,500 registrar fee plus KES 1,500 service fee a year, fee waived on Premium</span></div></div>
 
 <p style="margin-top:14pt">By signing, Beco Interiors accepts the plan and terms in this document,
-version 1.0, dated 1 December 2026.</p>
+version 1.0, dated 10 November 2026.</p>
 
 <div class="sign-gap"></div>
 <div class="sign"><div>Preferred start date</div><div>Contact person</div></div>

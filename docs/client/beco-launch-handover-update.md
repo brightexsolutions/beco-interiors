@@ -5,7 +5,7 @@ client: Beco Interiors
 client_logo: theme/assets/beco-logo.png
 docid: BRX-BEC-2026-01
 version: "1.0"
-date: 1 December 2026
+date: 10 November 2026
 author: Brightex Solutions
 ---
 
