@@ -52,14 +52,18 @@ anything there you would not print on a billboard.
 |---|---|---|---|
 | `SUPABASE_SERVICE_ROLE_KEY` | Bypasses RLS entirely | Supabase, Project Settings, API, `service_role`. **Treat as a database password** | dashboard, studio, CI |
 | `SUPABASE_PROJECT_REF` | Project identifier | Supabase, in the project URL | CI, migrations |
-| `SUPABASE_DB_PASSWORD` | Direct connection, for `pg_dump` | Supabase, Project Settings, Database. Reset if lost, it is not shown twice | backup workflow |
+| `SUPABASE_DB_PASSWORD` | Direct connection | Supabase, Project Settings, Database. Reset if lost, it is not shown twice | migrations |
+| `BACKUP_DB_URL` | beco-prod **session pooler** connection string, password filled in, for `pg_dump`. GitHub runners have no IPv6, and the direct connection is IPv6 only | Supabase, beco-prod, Connect, Session pooler | backup workflow, `production-backup` environment |
+| `BACKUP_GOOGLE_CLIENT_ID` | OAuth client the backup signs in with | Beco's Google Cloud project, Credentials, OAuth client ID, **Desktop app**. See `docs/DEPLOYMENT.md` 3.13 | backup workflow, `backup:authorize` |
+| `BACKUP_GOOGLE_CLIENT_SECRET` | Its secret | Same page | backup workflow, `backup:authorize` |
+| `BACKUP_GOOGLE_REFRESH_TOKEN` | Lets the backup upload as becointeriorsdev@gmail.com, scope `drive.file` | Printed once by `pnpm backup:authorize`. Straight into the GitHub secret, nowhere else | backup workflow |
 | `RESEND_API_KEY` | Transactional email | resend.com, API Keys, Create. **Scope to Sending access only** | dashboard, studio |
 | `R2_ACCOUNT_ID` | Cloudflare account | Cloudflare dashboard, R2 overview | pipeline, dashboard |
 | `R2_ACCESS_KEY_ID` | S3 compatible key | Cloudflare, R2, Manage R2 API Tokens, Create. **Object Read and Write, scoped to the one bucket** | pipeline, dashboard |
 | `R2_SECRET_ACCESS_KEY` | Its secret | Shown **once** at creation. Capture it then | pipeline, dashboard |
 | `R2_ENDPOINT` | Local development only | Points the dashboard's S3 client at an S3 compatible stand in (MinIO, the test harness) instead of the account's R2 host, path style. **Never set in staging or production** | dashboard, local |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | Drive import identity | See section 3.1 | pipeline, backup |
-| `AGE_PUBLIC_KEY` | Backup encryption, public half | `age-keygen -o key.txt`, then read the public line | backup workflow |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Drive import identity. **Not used by the backup**: a service account has no storage quota in a personal Gmail Drive | See section 3.1 | pipeline |
+| `AGE_PUBLIC_KEY` | Backup encryption, public half. A GitHub **variable**, not a secret, on `production-backup` | `age-keygen -o key.txt`, then read the public line | backup workflow |
 | `AGE_SECRET_KEY` | Decrypts backups | The private half. **Store in the password manager and nowhere else.** Losing it makes every backup useless | restore only, never in CI |
 | `GEMINI_API_KEY` | Blog draft generation. **Brightex's key, in Studio only** | See 3.6 | **studio only** |
 | `GEMINI_MODEL` | Model id, so it changes without a deploy | Google's current model list. Do not hardcode | studio only |

@@ -4,31 +4,38 @@
 <meta charset="utf-8">
 <title>Beco Platform: Technical Handbook</title>
 <link rel="stylesheet" href="handbook.css">
+<style>
+  @page {
+    @top-right { content: "Technical handbook"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; vertical-align: bottom; padding-bottom: 2mm; border-bottom: 0.5pt solid #DCDEE3; }
+    @bottom-center { content: "BRX-BEC-2026-04"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; }
+  }
+  @page :first { @top-right { content: none; border-bottom: none; } @bottom-center { content: "BRX-BEC-2026-04"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; } }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 </head>
 <body>
 
 <section class="cover">
-  <div class="photo" style="background-image:url('../../apps/storefront/public/site-photos/kitchen-charcoal-island.webp')"></div>
-  <div class="shade"></div>
-  <div class="inner">
-    <div class="brand"><img src="../../apps/storefront/public/logo-lockup-white.png" alt="Beco Interiors"></div>
-    <div class="eyebrow">Technical handbook, for developers</div>
-    <h1>The Beco platform,<br>from the inside</h1>
+  <div class="brand-bar"><img class="bx" src="../client/theme/assets/brightex-logo.png" alt="Brightex Solutions"><img class="client" src="../client/theme/assets/beco-logo.png" alt="Beco Interiors"></div>
+  <div class="body">
+    <div class="eyebrow">Brightex Solutions · Prepared for Beco Interiors</div>
+    <h1>Beco platform technical handbook</h1>
+    <div class="accent"></div>
     <p class="lede">Architecture, data model, access control, the flows that matter, and how a change reaches production. Written so a developer new to the codebase can take it over.</p>
-    <div class="meta">
-      <div><b>Prepared for</b>Beco Interiors</div>
-      <div><b>Prepared by</b>Brightex Solutions</div>
-      <div><b>Date</b>13 October 2026</div>
-      <div><b>Reference</b>BEC-2026-004, release 18</div>
+  </div>
+  <div class="foot">
+    <div class="meta-grid">
+      <div><span>Document ID</span><b>BRX-BEC-2026-04</b></div>
+      <div><span>Version</span><b>1.0</b></div>
+      <div><span>Date</span><b>10 November 2026</b></div>
+      <div><span>Prepared by</span><b>Brightex Solutions</b></div>
     </div>
-    <div class="confid">Confidential: prepared for Beco Interiors and the developers it appoints</div>
   </div>
 </section>
 
 <table class="flow">
 <thead><tr><td>
-  <div class="runhead"><div class="l"><img src="../../apps/storefront/public/logo-mark-white.png" alt=""><span class="name">Beco Interiors</span></div><span class="doc">Technical handbook &middot; 13 October 2026</span></div>
+  <div class="runhead"><div class="l"><img src="../../apps/storefront/public/logo-mark-white.png" alt=""><span class="name">Beco Interiors</span></div><span class="doc">Technical handbook &middot; 9 November 2026</span></div>
   <div class="runhead-gap"></div>
 </td></tr></thead>
 <tfoot><tr><td>
@@ -56,7 +63,7 @@
     <div><span>A</span>Key decisions</div>
   </div>
   <p class="lede">Beco sells interior materials through multi item quotations, not a checkout. Everything here serves one job: a salesperson raises, prices and issues a branded quote from a phone faster than writing it on paper.</p>
-  <div class="note"><b>Sources of truth.</b> This handbook summarises the repository as released on 13 October 2026 (main at <code>65ac22d</code>, both databases at migration 71). Where it and the code disagree, the code wins. The committed docs in <code>docs/</code> go deeper: <code>DECISIONS.md</code> (why), <code>SCHEMA.md</code>, <code>SECURITY.md</code>, <code>DEPLOYMENT.md</code>, <code>RUNBOOK.md</code>, <code>HANDOVER.md</code>, <code>QA-CHECKLIST.md</code>. <code>CLAUDE.md</code> holds the project rules every change must keep.</div>
+  <div class="note"><b>Sources of truth.</b> This handbook summarises the repository as released on 6 November 2026 (release 23, main at <code>b90c6ef</code>, <code>beco-prod</code> at migration 74). <code>dev</code> is one change ahead: the sale percent off badge (D163) and migration 75, built and tested, not yet released. Where it and the code disagree, the code wins. The committed docs in <code>docs/</code> go deeper: <code>DECISIONS.md</code> (why), <code>SCHEMA.md</code>, <code>SECURITY.md</code>, <code>DEPLOYMENT.md</code>, <code>RUNBOOK.md</code>, <code>HANDOVER.md</code>, <code>QA-CHECKLIST.md</code>. <code>CLAUDE.md</code> holds the project rules every change must keep.</div>
 </div>
 
 <!-- ============ 01 ============ -->
@@ -64,13 +71,13 @@
   <div class="sec-head"><div class="sec-num">01</div><div><div class="sec-tag">Overview</div><div class="sec-title">The platform at a glance</div></div></div>
   <div class="kpis">
     <div class="kpi"><div class="v">2</div><div class="l">Apps, one monorepo</div></div>
-    <div class="kpi"><div class="v">22</div><div class="l">Postgres tables</div></div>
-    <div class="kpi"><div class="v">71</div><div class="l">Migrations applied</div></div>
-    <div class="kpi"><div class="v">3,300+</div><div class="l">Automated tests</div></div>
+    <div class="kpi"><div class="v">23</div><div class="l">Postgres tables</div></div>
+    <div class="kpi"><div class="v">74</div><div class="l">Migrations on production</div></div>
+    <div class="kpi"><div class="v">3,600+</div><div class="l">Automated tests</div></div>
   </div>
   <div class="cards">
-    <div class="card"><div class="k">Public</div><h4>Storefront, www.beco.co.ke</h4><p>Catalogue by range, product pages with price or price on request, a quote list kept in the browser, and a submission that becomes a quote in the database. Blog, gallery, team, contact. Statically generated and revalidated hourly or on demand.</p></div>
-    <div class="card"><div class="k">Staff</div><h4>Dashboard, dashboard.beco.co.ke</h4><p>Quotes (table and board), counter quotes on a phone, orders and receipts, customers, catalogue and photographs, announcements, reports, users and permissions, settings, audit. Studio (blog drafting) lives inside it, Brightex only.</p></div>
+    <div class="card"><div class="k">Public</div><h4>Storefront, www.beco.co.ke</h4><p>Catalogue by range, product pages with price or price on request, a quote list kept in the browser, and a submission that becomes a quote in the database. Blog, gallery, team, contact. Scheduled pop ups, including designed banners. Statically generated and revalidated hourly or on demand.</p></div>
+    <div class="card"><div class="k">Staff</div><h4>Dashboard, dashboard.beco.co.ke</h4><p>Quotes (table and board), counter quotes on a phone, orders and receipts, customers, catalogue and photographs, announcements and pop ups, reports, users and permissions, settings, audit. Studio (blog drafting) lives inside it, Brightex only.</p></div>
   </div>
   <h3>Principles that shape every file</h3>
   <ul class="arrows">
@@ -135,7 +142,7 @@ flowchart TB
     <tr><th style="width:30%">Piece</th><th>Role</th></tr>
     <tr><td>Storefront</td><td>Next.js 16 App Router. Server rendered and statically generated from the database with the anonymous key. Writes only through the <code>submit_quote</code> function, rate limited at the action.</td></tr>
     <tr><td>Dashboard</td><td>Next.js 16. Every page and server action resolves the session, checks <code>lib/access.ts</code>, validates with zod and calls Supabase as the signed in user. The admin surface (Geist, tighter scale) sits on the same <code>@beco/ui</code> components as the shop (D143).</td></tr>
-    <tr><td>Supabase</td><td>Postgres 17 with RLS on all 22 tables, security definer functions for every commercial write, audit triggers, Auth for staff (no public signup), Storage for issued PDFs, Realtime for the new quote banner.</td></tr>
+    <tr><td>Supabase</td><td>Postgres 17 with RLS on all 23 tables, security definer functions for every commercial write, audit triggers, Auth for staff (no public signup), Storage for issued PDFs, Realtime for the new quote banner.</td></tr>
     <tr><td>Cloudflare R2</td><td>Product and blog images. Originals are processed once into WebP at 400, 800 and 1600 wide plus a blur placeholder. Served through the <code>/api/img</code> proxy route today; <code>img.beco.co.ke</code> is planned but does not resolve yet.</td></tr>
     <tr><td>Resend</td><td>Quote and receipt emails from <code>quotes@beco.co.ke</code>, and the buyer's confirmation after a website request.</td></tr>
     <tr><td>GitHub Actions</td><td>CI on every pull request, and the Drive import (long sharp and HEIC jobs that cannot run on Vercel).</td></tr>
@@ -157,8 +164,8 @@ flowchart TB
     <tr><td>packages/supabase-client</td><td>Browser, server and admin clients. The admin (service role) client is server only.</td></tr>
     <tr><td>packages/types</td><td>Database types (<code>pnpm db:types</code>) and enums such as <code>DASHBOARD_MODULES</code>.</td></tr>
     <tr><td>tools/drive-import</td><td>The Drive to R2 catalogue importer, run in GitHub Actions or by hand (<code>pnpm drive:import</code>).</td></tr>
-    <tr><td>tools/setup, tools/backup</td><td>Env linking on install, the type floor check, the secret scan and the CSP test.</td></tr>
-    <tr><td>supabase/</td><td>70 migration files (01 to 71, no 29), 47 pgTAP test files, <code>seed.sql</code> with fictional data only.</td></tr>
+    <tr><td>tools/setup, tools/backup</td><td>Env linking on install, the type floor check, the secret scan, the CSP test, and the twice weekly database backup.</td></tr>
+    <tr><td>supabase/</td><td>74 migration files (01 to 75, no 29), 51 pgTAP test files, <code>seed.sql</code> with fictional data only.</td></tr>
     <tr><td>docs/</td><td>Committed documentation. <code>files/</code> and <code>_incoming/</code> are gitignored internal material.</td></tr>
   </table>
   <h3>Stack</h3>
@@ -205,7 +212,8 @@ flowchart TB
     <tr><td>/orders, /orders/[reference], /pdf</td><td>Orders, payment, receipt</td></tr>
     <tr><td>/customers, /customers/[id]</td><td>One record per client, keyed on phone</td></tr>
     <tr><td>/products, /products/import</td><td>Catalogue as list or cards with the editor in a sheet; Drive import (Brightex only)</td></tr>
-    <tr><td>/announcements, /reports, /leaderboard</td><td>Announcement bar; reports and the sales review PDF; the team</td></tr>
+    <tr><td>/announcements, /popups</td><td>Announcement bar; scheduled storefront pop ups with a live preview (D159, D162)</td></tr>
+    <tr><td>/reports, /leaderboard</td><td>Reports and the sales review PDF; the team</td></tr>
     <tr><td>/users, /settings, /audit</td><td>Accounts, grants and module access; business settings; the audit log</td></tr>
     <tr><td>/studio/blog</td><td>Blog drafting with Gemini, Brightex plus allowlist</td></tr>
     <tr><td>/launch</td><td>Anniversary launch switch, Brightex only</td></tr>
@@ -233,9 +241,9 @@ erDiagram
   </pre><div class="cap"><b>Figure 2.</b> The commercial core. Audit triggers write every change to these tables into <code>audit_log</code>.</div></div>
   <table class="grid">
     <tr><th style="width:24%">Table</th><th>Purpose and notes</th></tr>
-    <tr><td>users</td><td>Profile beside <code>auth.users</code>: role, active flag, forced password change, /team fields, grants, <code>module_grants</code>. Deactivated, never deleted.</td></tr>
+    <tr><td>users</td><td>Profile beside <code>auth.users</code>: role, active flag, forced password change, /team fields, grants, <code>module_grants</code>. Deactivated, or soft deleted by Brightex with <code>deleted_at</code> (D158); the email is unique over live rows only.</td></tr>
     <tr><td>categories</td><td>Self referencing tree, at most three levels, identity is the Drive <code>source_path</code>.</td></tr>
-    <tr><td>products</td><td>Price (null for price on request), display mode, availability, images with shot roles, specs, <code>sizes</code> (label, price, code), stock and low stock mark. Soft deleted.</td></tr>
+    <tr><td>products</td><td>Price (null for price on request), display mode, availability, images with shot roles, specs, <code>sizes</code> (label, price, code), <code>compare_at_price</code> for a sale, stock and low stock mark. When every size is priced the product price is the lowest size price (D152). Soft deleted.</td></tr>
     <tr><td>customers</td><td>One live record per phone (<code>phone_key</code>), KRA PIN, notes.</td></tr>
     <tr><td>quotes</td><td><code>BEC-Q-00042</code>. Status new, reviewing, quoted, won, lost; source web, walk in, phone, WhatsApp; owner and assignee; money; approval; <code>updated_at</code> is the lock; <code>requested_items</code> keeps what the buyer asked for.</td></tr>
     <tr><td>quote_items, order_items</td><td>Lines with a description snapshot, <code>list_price</code> beside <code>unit_price</code>, generated <code>line_total</code>. Custom lines have no product.</td></tr>
@@ -243,6 +251,7 @@ erDiagram
     <tr><td>documents</td><td>One row per issued PDF, quote or receipt, with where and how it was sent.</td></tr>
     <tr><td>audit_log</td><td>Who, what, before and after. Written only by triggers and sign in.</td></tr>
     <tr><td>settings</td><td>Key and value: VAT, validity, payment channels, WhatsApp number, business identity, Brightex allowlist, launch switch.</td></tr>
+    <tr><td>popups</td><td>Scheduled storefront pop ups: look (<code>split</code>, <code>offer</code> or <code>image</code>), up to six products, trigger, window, <code>show_again_days</code>, and for a banner <code>image</code> as path, size and blur (migrations 73, 74). No delete: switch off or let it end.</td></tr>
     <tr><td>Others</td><td>blog_posts, announcements, testimonials, clients, analytics_events, category_slugs and product_slugs (301s), import_files, import_runs, import_issues, import_state.</td></tr>
   </table>
   <h3>Functions that carry the business rules</h3>
@@ -252,6 +261,7 @@ erDiagram
     <li><code>set_quote_status</code>: forward only, lost needs a reason, won and lost are closed; <code>reopen_quote</code> is the only way back from lost.</li>
     <li><code>refresh_quote_money</code>, <code>refresh_order_money</code>: totals by trigger. Prices include VAT and the documents back it out (D50).</li>
     <li><code>convert_quote_to_order</code>, <code>set_order_status</code>, <code>mark_order_paid</code>.</li>
+    <li><code>delete_user()</code>: allowlisted Brightex only, never their own account; deactivates, clears grants and listing, ends sessions, refuses a stale lock (D158).</li>
     <li>Access helpers: <code>current_user_role()</code> (null when inactive), <code>is_admin()</code>, <code>is_brightex_user()</code>, <code>has_module()</code>, <code>can_grant_module()</code>, <code>has_staff_manage()</code>.</li>
     <li>A stale lock raises SQLSTATE <code>PT409</code> everywhere; the UI turns it into "This quote changed while you were editing".</li>
   </ul>
@@ -350,6 +360,8 @@ flowchart TB
     <li><b>Drive import.</b> Brightex starts it from /products/import, which dispatches <code>drive-import.yml</code>; the job reads the Drive tree, plans by md5, uploads derivatives to R2 and upserts by <code>source_path</code>, never overwriting prices Beco has set. Needs <code>GITHUB_ACTIONS_TOKEN</code>, not yet set.</li>
     <li><b>Blog.</b> Studio sends a brief to Gemini, a validator rejects em dashes, banned phrases and long meta, a person edits and checks the claims, the cover needs alt text, publishing revalidates the blog and sitemap.</li>
     <li><b>Announcement bar.</b> Admins schedule it; the shop renders the live one with the highest priority server side, height reserved.</li>
+    <li><b>Pop ups.</b> Admins schedule up to four live pop ups; each opens on a wait, a scroll depth, exit intent or a named section (<code>POPUP_SECTIONS</code>), only one at a time and never on <code>/quote</code>. One <code>PromoPopupCard</code> in <code>@beco/ui</code> draws the storefront card and the dashboard preview. A designed banner (<code>image</code>) is uploaded like a blog cover and the whole picture is the link (D159, D162).</li>
+    <li><b>Sale badges.</b> A product with <code>compare_at_price</code> shows Sale. On <code>dev</code>, not yet released: <code>percentOff()</code> in <code>@beco/types</code> works out the percent off from the two prices for cards, the product page and quote lines, with the line snapshot written by trigger in migration 75 (D163).</li>
   </ul>
 </div>
 
@@ -379,7 +391,7 @@ flowchart TB
   <table class="grid">
     <tr><th style="width:18%">Environment</th><th style="width:30%">Database</th><th>Notes</th></tr>
     <tr><td>Local</td><td><code>supabase start</code> (Docker), seeded from <code>seed.sql</code></td><td>Fictional staff, password <code>beco-dev-pass</code>. Storefront :3000, dashboard :3001. Point <code>R2_ENDPOINT</code> at a local S3 stand in to exercise uploads.</td></tr>
-    <tr><td>Staging</td><td><code>beco-staging</code> (lzsqfsnjijpqnjukqpnu)</td><td>Vercel Preview deployments. Fictional data only, never cloned from production. <code>staging.beco.co.ke</code> is not yet in DNS; the dashboard Preview lacks its R2 keys.</td></tr>
+    <tr><td>Staging</td><td><code>beco-staging</code> (lzsqfsnjijpqnjukqpnu)</td><td>Vercel Preview deployments. Fictional data only, never cloned from production. <code>staging.beco.co.ke</code> is not yet in DNS; the dashboard Preview lacks its R2 keys. Paused by Supabase in late October and November, so it is at migration 72 and needs 73 to 75 once restored.</td></tr>
     <tr><td>Production</td><td><code>beco-prod</code> (fctfpttoinhsncakhirh)</td><td>www.beco.co.ke and dashboard.beco.co.ke. Real names and phone numbers: nothing tests against it.</td></tr>
   </table>
   <h3>How a release is done today</h3>
@@ -395,10 +407,11 @@ flowchart TB
   classDef ok fill:#e7f4ec,stroke:#1f7a4d
   </pre><div class="cap"><b>Figure 6.</b> Migrations always run before the deploy that needs them and are kept additive, so the code already live keeps working in between. Deploy from an export, never the working tree: <code>.claude/</code> holds large agent worktrees that <code>.vercelignore</code> does not list.</div></div>
   <ul class="arrows">
+    <li><b>Storefront Git integration still on.</b> Vercel deploys <code>beco-interiors</code> by itself on every merge to main, against D45. Until it is disconnected, migrate before merging, never after. The dashboard deploys only from an export.</li>
     <li><b>Planned, not yet working:</b> <code>deploy-production.yml</code> (staging migrate, approval, production) needs the Supabase secrets in GitHub and required reviewers on the Production environment.</li>
     <li><b>Rollback.</b> Code: promote the previous Vercel deployment, seconds. Database: forward only; reverse with a new migration, with the dump as the floor. If both, roll the code back first.</li>
-    <li><b>Backups.</b> Manual dumps before every production migration. The nightly encrypted backup to Drive in the plan is not yet built, and no restore drill is recorded.</li>
-    <li><b>Health.</b> <code>/api/health</code> on both apps; failures email Brightex through <code>/api/ops-alert</code>. Keep alive and uptime monitors are planned on cron-job.org and UptimeRobot.</li>
+    <li><b>Backups.</b> <code>.github/workflows/backup.yml</code> runs Monday and Thursday at 02:30 EAT: <code>tools/backup/dump.sh</code> dumps the public schema and auth data, checks both with <code>backup:verify</code>, encrypts with age, and <code>backup:upload</code> puts the archive in <code>BECO BACKUPS</code> in Beco’s Drive, 8 weeks kept. Setup and restore: <code>DEPLOYMENT.md</code> 3.13. A manual dump is still taken before every production migration.</li>
+    <li><b>Health.</b> <code>/api/health</code> on both apps; failures email Brightex through <code>/api/ops-alert</code>. Keep alive jobs on cron-job.org and uptime monitors on UptimeRobot are still to be created and confirmed: staging pausing twice shows nothing keeps it awake.</li>
   </ul>
 </div>
 
@@ -406,12 +419,12 @@ flowchart TB
 <div class="chapter">
   <div class="sec-head"><div class="sec-num">10</div><div><div class="sec-tag">What green means</div><div class="sec-title">Testing and quality gates</div></div></div>
   <div class="kpis">
-    <div class="kpi"><div class="v">551</div><div class="l">Unit tests</div></div>
-    <div class="kpi"><div class="v">911</div><div class="l">Component tests</div></div>
-    <div class="kpi"><div class="v">1,138</div><div class="l">Dashboard tests</div></div>
-    <div class="kpi"><div class="v">719</div><div class="l">pgTAP assertions</div></div>
+    <div class="kpi"><div class="v">586</div><div class="l">Unit tests</div></div>
+    <div class="kpi"><div class="v">977</div><div class="l">Component tests</div></div>
+    <div class="kpi"><div class="v">1,209</div><div class="l">Dashboard tests</div></div>
+    <div class="kpi"><div class="v">772</div><div class="l">pgTAP assertions</div></div>
   </div>
-  <p>Plus 63 integration tests against a local Supabase. Counts as of the 13 October release.</p>
+  <p>Plus the integration suite against a local Supabase (63 tests when last counted on 13 October). Unit, component and dashboard counts are from a full run of <code>dev</code> on 9 November 2026, all passing; pgTAP is the assertion count in <code>supabase/tests</code>.</p>
   <table class="grid">
     <tr><th style="width:34%">CI check (ci.yml)</th><th>What it protects</th></tr>
     <tr><td>AGENTS.md symlink</td><td>Claude Code and Codex read the same rules</td></tr>
@@ -447,16 +460,19 @@ flowchart TB
 </div>
 
 <!-- ============ 12 ============ -->
-<div class="chapter">
+<div class="chapter new-page">
   <div class="sec-head"><div class="sec-num">12</div><div><div class="sec-tag">Honest list</div><div class="sec-title">Known gaps</div></div></div>
   <table class="grid plain">
     <tr><th style="width:26%">Area</th><th>Open item</th></tr>
     <tr><td>Releases</td><td>GitHub lacks the Supabase secrets and Production reviewers, so the Actions deploy cannot migrate; releases are manual (section 09).</td></tr>
-    <tr><td>Staging</td><td><code>staging.beco.co.ke</code> not in DNS; dashboard Preview lacks R2 keys; staging needs a reseed.</td></tr>
-    <tr><td>Images</td><td>R2 CORS and lifecycle rules; <code>img.beco.co.ke</code>; <code>R2_ACCOUNT_ID</code> as a plain variable (D150).</td></tr>
+    <tr><td>Staging</td><td><code>staging.beco.co.ke</code> not in DNS; dashboard Preview lacks R2 keys; staging needs a reseed; paused, behind production at migration 72.</td></tr>
+    <tr><td>Hosting</td><td>Both apps run on Brightex’s Vercel account, billed to Beco at USD 23 a month; watch its usage limits. Moving to an account in Beco’s name is the handover route (<code>HANDOVER.md</code> section 4); a VPS is the fallback (<code>VPS-MIGRATION.md</code>). The storefront’s Git integration is still to be disconnected.</td></tr>
+    <tr><td>Email</td><td>Resolved 9 November: MX is Zoho only, SPF is <code>include:zoho.com</code>, the Zoho DKIM key (selector <code>zmail</code>) and the <code>zoho-verification</code> record were restored from the old Truehost zone, and mail from beco.co.ke passes SPF, DKIM and DMARC. Records listed in <code>OWNERSHIP.md</code>.</td></tr>
+    <tr><td>Images</td><td>R2 CORS and lifecycle rules; <code>img.beco.co.ke</code> (still does not resolve, so every photograph streams through <code>/api/img</code>); <code>R2_ACCOUNT_ID</code> as a plain variable (D150).</td></tr>
     <tr><td>Import</td><td><code>GITHUB_ACTIONS_TOKEN</code> not set, so the dashboard has never dispatched an import.</td></tr>
-    <tr><td>Resilience</td><td>Nightly backup workflow not built; <code>backup:verify</code> script missing; no restore drill recorded; monitors to confirm.</td></tr>
+    <tr><td>Resilience</td><td>No restore drill recorded yet for the twice weekly backup; monitors to confirm.</td></tr>
     <tr><td>Security</td><td>No MFA; <code>'unsafe-inline'</code> scripts; in memory rate limiting; Cloudflare edge rule to confirm; check production for anonymous orders before migration 63.</td></tr>
+    <tr><td>Release</td><td>D163 and migration 75 (sale percent off) are on <code>dev</code>, waiting for the next release.</td></tr>
     <tr><td>Product</td><td>An end to end production quote with its email; real phone QA including the board's press and hold; Search Console under Beco's account.</td></tr>
     <tr><td>Docs drift</td><td><code>SYSTEM.md</code> (pdf-lib, Actions only deploys), <code>SCHEMA.md</code> RLS table, Studio path in <code>CLAUDE.md</code> and <code>HANDOVER.md</code>, <code>STATUS.md</code> dates.</td></tr>
   </table>
@@ -507,10 +523,16 @@ pnpm build</pre>
     <tr><td>D136</td><td>Read only module grants per person</td><td>Let someone see a section without inventing roles</td></tr>
     <tr><td>D148</td><td>Quotes board beside the table</td><td>See the pipeline by stage; moves follow the database rules</td></tr>
     <tr><td>D150</td><td>R2 host in the CSP only from a real account ID</td><td>A masked value would break direct uploads silently</td></tr>
+    <tr><td>D152</td><td>A product can be priced by its sizes alone</td><td>A product in five lengths at five prices could not be saved</td></tr>
+    <tr><td>D156</td><td>No Product entity without a price</td><td>Google treats an offer with no price as invalid, not incomplete</td></tr>
+    <tr><td>D158</td><td>Brightex can soft delete an account</td><td>Nine foreign keys name a user; the email must come free for reuse</td></tr>
+    <tr><td>D159, D162</td><td>Beco schedules its own pop ups, including designed banners</td><td>Offers run without a developer; no email capture, which is out of scope</td></tr>
+    <tr><td>D163</td><td>Percent off worked out from the two prices</td><td>A typed figure could disagree with the price beside it</td></tr>
   </table>
-  <p class="small muted">The full list, D1 to D151, is in <code>docs/DECISIONS.md</code>, with the earliest decisions summarised in <code>files/BUILD-PLAN.md</code>.</p>
+  <p class="small muted">The full list, D1 to D163, is in <code>docs/DECISIONS.md</code>, with the earliest decisions summarised in <code>files/BUILD-PLAN.md</code>.</p>
 </div>
 
+<div class="contact"><b>Questions about this document:</b> Godwin Ochieng, Brightex Solutions · info.brightexsolutions@gmail.com · +254 741 980 127 · brightexsolutions.co.ke</div>
 </td></tr></tbody>
 </table>
 
@@ -521,19 +543,19 @@ mermaid.initialize({
   securityLevel: 'loose',
   flowchart: { curve: 'basis', padding: 12, htmlLabels: true },
   themeVariables: {
-    fontFamily: 'Titillium Web, Helvetica, Arial, sans-serif',
+    fontFamily: 'Carlito, Calibri, Helvetica, Arial, sans-serif',
     fontSize: '13px',
     primaryColor: '#ffffff',
-    primaryBorderColor: '#101820',
-    primaryTextColor: '#101820',
+    primaryBorderColor: '#1B2333',
+    primaryTextColor: '#1B2333',
     lineColor: '#6b757f',
     secondaryColor: '#f6f7f8',
     tertiaryColor: '#ffffff',
     clusterBkg: '#ffffff',
     clusterBorder: '#d7dce0',
-    actorBkg: '#101820',
+    actorBkg: '#1B2333',
     actorTextColor: '#ffffff',
-    actorBorder: '#101820',
+    actorBorder: '#1B2333',
     signalColor: '#333d47',
     noteBkgColor: '#fdf3e2'
   }

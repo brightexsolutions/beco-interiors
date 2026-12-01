@@ -730,18 +730,22 @@ than only which get looked at.
 An untested backup is not a backup, so the restore is part of the deliverable.
 
 ```
-  NIGHTLY, GitHub Actions
+  MONDAY AND THURSDAY 02:30 EAT, GitHub Actions
      |
      v
-  pg_dump -> gzip -> age encrypt
+  pg_dump -> check -> tar.gz -> age encrypt
      |
-     +--> Drive folder BECO BACKUPS, via the same service account
-     |    as the import pipeline. 30 day rotation
+     +--> Drive folder BECO BACKUPS in Beco's own Drive, signed in
+     |    as becointeriorsdev with an OAuth refresh token (a service
+     |    account has no quota there). 56 days kept, newest 4 always
      |
-     +--> workflow artifact, last 7, so a restore does not depend
-          on Drive being reachable
+     +--> workflow artifact, 7 days, so a recent restore does not
+          depend on Drive being reachable
 
-  IN SCOPE:      full database, plus generated PDFs in Supabase Storage
+  IN SCOPE:      the public schema with its data, and the auth data.
+                 The issued PDF files in Storage are not copied. Their
+                 documents rows are, and a quote's PDF renders again
+                 from its rows, though with today's settings
   OUT OF SCOPE:  product images, because re running the import
                  reproduces them exactly from Drive, which is itself
                  the backup
@@ -758,7 +762,7 @@ An untested backup is not a backup, so the restore is part of the deliverable.
      code      Vercel immutable deployments, one click
      database  forward only migrations, nightly dump as the floor
 
-  STATED TARGETS:  recovery point 24 hours, recovery time under 1 hour.
+  STATED TARGETS:  recovery point 4 days, recovery time under 1 hour.
   Said plainly, because a free tier does not have point in time recovery
   and the client should know that rather than assume it.
 ```

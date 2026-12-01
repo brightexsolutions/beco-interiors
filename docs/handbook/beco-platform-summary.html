@@ -4,12 +4,19 @@
 <meta charset="utf-8">
 <title>Beco Platform: Summary</title>
 <link rel="stylesheet" href="handbook.css">
+<style>
+  @page {
+    @top-right { content: "Platform summary"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; vertical-align: bottom; padding-bottom: 2mm; border-bottom: 0.5pt solid #DCDEE3; }
+    @bottom-center { content: "BRX-BEC-2026-03"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; }
+  }
+  @page :first { @top-right { content: none; border-bottom: none; } @bottom-center { content: "BRX-BEC-2026-03"; font-family: Carlito, sans-serif; font-size: 9pt; color: #5E6573; } }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <style>
   body { font-size: 11pt; }
   .step-list { display: grid; gap: 3mm; margin: 0 0 6mm; }
   .step { display: grid; grid-template-columns: 10mm 1fr; gap: 4mm; align-items: start; border: 1px solid var(--n200); border-radius: 6px; padding: 3.5mm 4mm; break-inside: avoid; }
-  .step .n { width: 10mm; height: 10mm; border-radius: 4px; background: var(--red); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .step .n { width: 10mm; height: 10mm; border-radius: 3px; background: var(--ink); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; }
   .step b { display: block; }
   .step span { color: var(--n700); font-size: 10pt; }
   .diagram .mermaid svg { max-height: 125mm; }
@@ -18,26 +25,26 @@
 <body>
 
 <section class="cover">
-  <div class="photo" style="background-image:url('../../apps/storefront/public/site-photos/karen-kitchen-cyprus-grey.webp')"></div>
-  <div class="shade"></div>
-  <div class="inner">
-    <div class="brand"><img src="../../apps/storefront/public/logo-lockup-white.png" alt="Beco Interiors"></div>
-    <div class="eyebrow">Platform summary, for the Beco team</div>
-    <h1>What is in place,<br>and why</h1>
-    <p class="lede">Your website and your team's dashboard, explained in plain words and pictures: how a quote travels, who can do what, how your photographs and records are kept safe, and the reasons behind each choice.</p>
-    <div class="meta">
-      <div><b>Prepared for</b>Beco Interiors</div>
-      <div><b>Prepared by</b>Brightex Solutions</div>
-      <div><b>Date</b>13 October 2026</div>
-      <div><b>Reference</b>BEC-2026-004</div>
+  <div class="brand-bar"><img class="bx" src="../client/theme/assets/brightex-logo.png" alt="Brightex Solutions"><img class="client" src="../client/theme/assets/beco-logo.png" alt="Beco Interiors"></div>
+  <div class="body">
+    <div class="eyebrow">Brightex Solutions · Prepared for Beco Interiors</div>
+    <h1>Beco platform summary</h1>
+    <div class="accent"></div>
+    <p class="lede">Your website and your team’s dashboard, explained in plain words and pictures: how a quote travels, who can do what, how your photographs and records are kept safe, and the reasons behind each choice.</p>
+  </div>
+  <div class="foot">
+    <div class="meta-grid">
+      <div><span>Document ID</span><b>BRX-BEC-2026-03</b></div>
+      <div><span>Version</span><b>1.0</b></div>
+      <div><span>Date</span><b>10 November 2026</b></div>
+      <div><span>Prepared by</span><b>Brightex Solutions</b></div>
     </div>
-    <div class="confid">Confidential: prepared exclusively for Beco Interiors</div>
   </div>
 </section>
 
 <table class="flow">
 <thead><tr><td>
-  <div class="runhead"><div class="l"><img src="../../apps/storefront/public/logo-mark-white.png" alt=""><span class="name">Beco Interiors</span></div><span class="doc">Platform summary &middot; 13 October 2026</span></div>
+  <div class="runhead"><div class="l"><img src="../../apps/storefront/public/logo-mark-white.png" alt=""><span class="name">Beco Interiors</span></div><span class="doc">Platform summary &middot; 9 November 2026</span></div>
   <div class="runhead-gap"></div>
 </td></tr></thead>
 <tfoot><tr><td>
@@ -186,6 +193,18 @@ flowchart LR
   </pre><div class="cap"><b>Figure 4.</b> iPhone photographs included. A 12MB photo becomes about a megabyte before it leaves the phone, so it uploads in seconds even on mobile data. Each file shows Preparing, Uploading, Saving and Added.</div></div>
 </div>
 
+<div class="chapter new-page">
+  <h3>Prices by size</h3>
+  <p>A product that comes in several sizes can carry a price on each size and none of its own. The website then shows <b>From</b> the lowest price, and a quote takes the price of the size picked.</p>
+  <h3>Offers you run yourselves</h3>
+  <div class="cards three">
+    <div class="card"><div class="k">Pop ups</div><h4>Scheduled from the dashboard</h4><p>Choose a look, the stones to show, a start and end date, and when it opens: after a wait, part way down the page, as a visitor is leaving, or at a chosen section. It previews exactly as the website will show it.</p></div>
+    <div class="card"><div class="k">Banners</div><h4>Your own designs</h4><p>A banner designed as one picture, such as the end year sale, can be uploaded as a pop up. The whole picture is the link, so it is easy to tap on a phone.</p></div>
+    <div class="card"><div class="k">Sale prices</div><h4>Was and now</h4><p>Set a product's earlier price beside its sale price and the website shows a Sale badge with the earlier price struck through. A percent off badge, also on quotes, is ready for the next update.</p></div>
+  </div>
+  <p class="small muted">Pop ups never open over the quote page, only one shows at a time, and a visitor who closes one is not shown it again for the number of days you choose.</p>
+</div>
+
 <!-- ============ 07 ============ -->
 <div class="chapter">
   <div class="sec-head"><div class="sec-num">07</div><div><div class="sec-tag">Access</div><div class="sec-title">Who can see what</div></div></div>
@@ -235,8 +254,8 @@ flowchart LR
   <div class="cards">
     <div class="card"><div class="k">Sign in</div><h4>Staff accounts only</h4><p>Nobody can sign themselves up. Each person gets an account and must set their own password on first sign in. A deactivated account is locked out at once.</p></div>
     <div class="card"><div class="k">Permissions</div><h4>Checked twice</h4><p>Every screen checks who you are, and the records themselves refuse anything your role does not allow. Hiding a button is never the only protection.</p></div>
-    <div class="card"><div class="k">Testing</div><h4>Over 3,300 automated checks</h4><p>Every change is tested before it goes live, including that each kind of user is refused what they should not do.</p></div>
-    <div class="card"><div class="k">Backups</div><h4>Saved before every change</h4><p>A full copy of the records is taken before each update to the database. An automatic nightly backup is planned and listed in section 12.</p></div>
+    <div class="card"><div class="k">Testing</div><h4>Over 3,600 automated checks</h4><p>Every change is tested before it goes live, including that each kind of user is refused what they should not do.</p></div>
+    <div class="card"><div class="k">Backups</div><h4>Backed up twice a week</h4><p>An encrypted copy of the records goes to Beco’s own Google Drive every Monday and Thursday, with 8 weeks kept, and a full copy is taken before every update to the database.</p></div>
   </div>
 </div>
 
@@ -270,7 +289,7 @@ flowchart TB
   <table class="grid plain">
     <tr><th style="width:34%">Item</th><th>What it means for Beco</th></tr>
     <tr><td><b>Staging address</b></td><td>A web address for the practice copy, so your team can try changes before they go live.</td></tr>
-    <tr><td><b>Nightly backups</b></td><td>An automatic, encrypted copy every night in Beco's Google Drive, and a test restore to prove it works.</td></tr>
+    <tr><td><b>Backup restore test</b></td><td>Restoring a backup into a practice copy once, to prove the backups bring the site back.</td></tr>
     <tr><td><b>Two step sign in</b></td><td>A code from a phone as well as a password, for admins first.</td></tr>
     <tr><td><b>Catalogue import from Drive</b></td><td>One step of setup so Brightex can refresh the catalogue from your Drive folders from the dashboard.</td></tr>
     <tr><td><b>Search Console</b></td><td>Verifying the site under Beco's Google account, to watch how customers find you on Google.</td></tr>
@@ -282,9 +301,11 @@ flowchart TB
     <li>Confirmation of the DELFONE and HEIXIN folder arrangement, and whether panels are WPC or SPC.</li>
     <li>Whether the website's quote response promise of two hours is the one you want customers to see.</li>
     <li>The list of the old website's addresses, so customers following old links land in the right place.</li>
+    <li>Your choice of care plan and domain renewal option, from <i>Website care plans</i> (BRX-BEC-2026-02).</li>
   </ul>
 </div>
 
+<div class="contact"><b>Questions about this document:</b> Godwin Ochieng, Brightex Solutions · info.brightexsolutions@gmail.com · +254 741 980 127 · brightexsolutions.co.ke</div>
 </td></tr></tbody>
 </table>
 
@@ -295,11 +316,11 @@ mermaid.initialize({
   securityLevel: 'loose',
   flowchart: { curve: 'basis', padding: 14, htmlLabels: true },
   themeVariables: {
-    fontFamily: 'Titillium Web, Helvetica, Arial, sans-serif',
+    fontFamily: 'Carlito, Calibri, Helvetica, Arial, sans-serif',
     fontSize: '15px',
     primaryColor: '#ffffff',
-    primaryBorderColor: '#101820',
-    primaryTextColor: '#101820',
+    primaryBorderColor: '#1B2333',
+    primaryTextColor: '#1B2333',
     lineColor: '#6b757f',
     clusterBkg: '#ffffff',
     clusterBorder: '#d7dce0'

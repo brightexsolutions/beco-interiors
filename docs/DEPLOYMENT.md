@@ -23,6 +23,18 @@ for the dashboard lacks its keys, so there is no working staging dashboard yet.
 off it; it took 63 to 69 the same day, fictional data only. Release PR #17 is live on the
 dashboard.
 
+**6 November 2026: release PR #23 live (D162 banner pop ups), migration 74 on `beco-prod`
+only.** `beco-staging` was paused (Supabase status `INACTIVE`) again, so on Brown's call production
+went first, as for 73: a schema and data dump to `~/beco-backups/2026-11-06/prod-*-pre74.sql`, a
+dry run showing only 74 pending, then the push, all before the merge. 74 is additive: an enum value
+and an empty column. The Vercel preview check failed for the same reason, its build could not reach
+staging; `verify` and `lighthouse` passed. Main at `b90c6ef`: the storefront's Git integration
+deployed it (`beco-interiors-r43cq9sq7`), the dashboard deployed from an export of main
+(`beco-dashboard-f4hz0l36d`). Checked live: home, `/shop/12mm-sintered-stones` and the dashboard
+login answer 200, `/popups` redirects signed out to login, and the storefront bundle carries the
+banner card. **`beco-staging` still needs 74** once it is restored from the Supabase dashboard:
+`supabase db push --linked` from the repo.
+
 **21 October 2026: release PR #20 live (D154 to D158), migration 72 on both databases.**
 `beco-staging` took 72 (`users_delete`) first; `beco-prod` took it after a schema and data dump to
 `~/beco-backups/2026-10-21/prod-*-pre72.sql`, both before the merge. CI's first run failed on a
@@ -421,11 +433,67 @@ green; the Last import panel shows its counts.
 
 ### 3.13 Backups
 
-The GitHub Actions workflow runs nightly: `pg_dump`, gzip, `age` encrypt, upload to the
-`BECO BACKUPS` Drive folder via the import service account, 30 day rotation, with the last 7
-also kept as workflow artifacts.
+`.github/workflows/backup.yml` runs twice a week, Monday and Thursday at 02:30 EAT (cron
+`30 23 * * 0,3`, UTC), and on demand. Scheduled runs start only once the file is on `main`.
 
-**Verify:** a file appears in Drive the following morning, and it decrypts.
+```
+tools/backup/dump.sh
+  pg_dump 17  public schema with data      -> public.sql
+  pg_dump 17  auth schema, data only       -> auth-data.sql
+  backup:verify on both: complete, and holding products, quotes, users, auth.users
+  tar.gz with a MANIFEST, then age encrypt to AGE_PUBLIC_KEY
+pnpm backup:upload
+  upload beco-prod-YYYY-MM-DDTHHMMZ.tar.gz.age to BECO BACKUPS in Beco's Drive
+  confirm Drive's md5 matches, then remove backups past 56 days, newest 4 always kept
+artifact: the same encrypted archive, 7 days
+```
+
+A dump that fails its checks is never encrypted or uploaded, and a failed upload deletes
+nothing. Product images are not in the backup: the import rebuilds them from Drive.
+
+**Not the import service account.** A service account has no storage quota in a personal
+Gmail Drive, so Google refuses its uploads. The backup signs in as becointeriorsdev@gmail.com
+with an OAuth refresh token, scope `drive.file`, which lets it see only the folder and files it
+created. It creates `BECO BACKUPS` itself on the first run; do not make the folder by hand.
+
+**One time setup**, in this order:
+
+1. **Encryption key, Brown, on a laptop.** `age-keygen -o beco-backup.key`. The line starting
+   `age1` is the public key. The whole file is the private key: store it in the password
+   manager, give Beco a copy for their own records, then delete the file. It never goes into
+   GitHub, CI or the repository. Without it no backup can be read.
+2. **OAuth client, in Beco's Google Cloud project** (becointeriorsdev). APIs and Services:
+   enable the Google Drive API. OAuth consent screen: External, app name "Beco backups", scope
+   `drive.file`, then **Publish app, In production**. Left in Testing, Google expires the
+   refresh token after 7 days and the backup stops. `drive.file` is not a restricted scope, so
+   publishing needs no Google review. Credentials: Create OAuth client ID, type **Desktop app**.
+3. **Refresh token, on a laptop.** With the client's id and secret exported as
+   `BACKUP_GOOGLE_CLIENT_ID` and `BACKUP_GOOGLE_CLIENT_SECRET`, run `pnpm backup:authorize`,
+   open the link, sign in as becointeriorsdev@gmail.com and allow. Paste the printed token
+   straight into the GitHub secret below and nowhere else.
+4. **Database URL.** Supabase, beco-prod, Connect, **Session pooler** (GitHub runners have no
+   IPv6, and the direct connection is IPv6 only), with the database password filled in.
+5. **GitHub, Settings, Environments, New environment `production-backup`**, with no required
+   reviewers. Secrets `BACKUP_DB_URL`, `BACKUP_GOOGLE_CLIENT_ID`,
+   `BACKUP_GOOGLE_CLIENT_SECRET`, `BACKUP_GOOGLE_REFRESH_TOKEN`. Variable `AGE_PUBLIC_KEY`, the
+   `age1` line. A missing one fails the run at its first step, naming it.
+6. **First run.** Actions, Database backup, Run workflow. Then restore it once, below.
+
+**Restore**, into a fresh Supabase project, never over production while it is still serving:
+
+```
+age --decrypt -i beco-backup.key -o backup.tar.gz beco-prod-...tar.gz.age
+tar -xzf backup.tar.gz                    # backup/public.sql, auth-data.sql, MANIFEST
+pnpm backup:verify backup/public.sql public.products,public.quotes
+psql "$NEW_DB_URL" -f backup/auth-data.sql   # sign-ins first: public.users points at them
+psql "$NEW_DB_URL" -f backup/public.sql
+```
+
+Point a local storefront at the new project and open the home page, a product page and the
+dashboard's quotes. Write the real commands and elapsed time into `docs/RUNBOOK.md`.
+
+**Verify:** after a run, the file is in `BECO BACKUPS` in becointeriorsdev's Drive, the run log
+says "Uploaded" with a matching md5, and the restore above boots the storefront.
 
 ### 3.14 Uptime monitors
 

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>$title$</title>
+$for(css)$
+<link rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body>
+<div class="preparedfor-source">Prepared for $client$</div>
+
+$if(cover)$
+<section class="cover-page">
+  <div class="brand-bar"><img class="bx" src="theme/assets/brightex-logo.png" alt="Brightex Solutions"><img class="client" src="$client_logo$" alt="$client$"></div>
+  <div class="cover-body">
+    <div class="eyebrow">Brightex Solutions · Prepared for $client$</div>
+    <h1 class="cover-title doctitle-source">$title$</h1>
+    <div class="accent"></div>
+    $if(subtitle)$<div class="cover-subtitle">$subtitle$</div>$endif$
+  </div>
+  <div class="cover-foot">
+    <div class="meta-grid">
+      <div><span>Document ID</span><b class="docid-source">$docid$</b></div>
+      <div><span>Version</span><b>$version$</b></div>
+      <div><span>Date</span><b>$date$</b></div>
+      <div><span>Prepared by</span><b>$author$</b></div>
+    </div>
+  </div>
+</section>
+$else$
+<section class="title-block">
+  <div class="brand-bar"><img class="bx" src="theme/assets/brightex-logo.png" alt="Brightex Solutions"><img class="client" src="$client_logo$" alt="$client$"></div>
+  <div class="eyebrow">Brightex Solutions · Prepared for $client$</div>
+  <h1 class="doctitle-source">$title$</h1>
+  $if(subtitle)$<div class="doc-subtitle">$subtitle$</div>$endif$
+  <div class="meta-grid">
+    <div><span>Document ID</span><b class="docid-source">$docid$</b></div>
+    <div><span>Version</span><b>$version$</b></div>
+    <div><span>Date</span><b>$date$</b></div>
+    <div><span>Prepared by</span><b>$author$</b></div>
+  </div>
+  <hr class="title-rule">
+</section>
+$endif$
+
+<main>
+$body$
+</main>
+</body>
+</html>

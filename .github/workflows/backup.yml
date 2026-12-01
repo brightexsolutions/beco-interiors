@@ -1,0 +1,98 @@
+name: Database backup
+
+# Dumps beco-prod twice a week, Monday and Thursday at 02:30 East Africa
+# Time, checks the dump, encrypts it with age, and uploads it to BECO BACKUPS
+# in Beco's own Google Drive (becointeriorsdev). Eight weeks are kept, and the
+# newest 4 are never removed. The archive is also kept here as an artifact
+# for 7 days, so a recent restore does not depend on Drive.
+#
+# Scheduled workflows run only from the default branch, so this starts once
+# it is merged to main. `workflow_dispatch` runs it by hand.
+#
+# The `production-backup` environment holds only the backup's secrets. It is
+# separate from `production` so required reviewers on deploys never leave a
+# scheduled backup waiting for an approval nobody gives at 02:30.
+# See docs/DEPLOYMENT.md, Backups, for setup and restore.
+
+on:
+  schedule:
+    # Sunday and Wednesday 23:30 UTC, which is Monday and Thursday 02:30 EAT.
+    - cron: '30 23 * * 0,3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production-backup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Supabase runs Postgres 17. An older pg_dump refuses to dump a newer
+      # server, and the runner's default client is older, so take 17 from
+      # the PostgreSQL project's own apt repository.
+      - name: Install pg_dump 17 and age
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          echo "PG_DUMP=/usr/lib/postgresql/17/bin/pg_dump" >> "$GITHUB_ENV"
+
+      - name: Refuse to run without the backup settings
+        env:
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          AGE_PUBLIC_KEY: ${{ vars.AGE_PUBLIC_KEY }}
+          BACKUP_GOOGLE_CLIENT_ID: ${{ secrets.BACKUP_GOOGLE_CLIENT_ID }}
+          BACKUP_GOOGLE_CLIENT_SECRET: ${{ secrets.BACKUP_GOOGLE_CLIENT_SECRET }}
+          BACKUP_GOOGLE_REFRESH_TOKEN: ${{ secrets.BACKUP_GOOGLE_REFRESH_TOKEN }}
+        run: |
+          missing=""
+          for v in BACKUP_DB_URL AGE_PUBLIC_KEY BACKUP_GOOGLE_CLIENT_ID BACKUP_GOOGLE_CLIENT_SECRET BACKUP_GOOGLE_REFRESH_TOKEN; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not set on the production-backup environment:$missing. See docs/DEPLOYMENT.md, Backups."
+            exit 1
+          fi
+
+      - name: Dump, check and encrypt
+        env:
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          AGE_PUBLIC_KEY: ${{ vars.AGE_PUBLIC_KEY }}
+        run: |
+          taken_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "BACKUP_TAKEN_AT=$taken_at" >> "$GITHUB_ENV"
+          BACKUP_TAKEN_AT="$taken_at" tools/backup/dump.sh "$RUNNER_TEMP/out"
+
+      - name: Upload to Beco's Drive and rotate
+        env:
+          BACKUP_GOOGLE_CLIENT_ID: ${{ secrets.BACKUP_GOOGLE_CLIENT_ID }}
+          BACKUP_GOOGLE_CLIENT_SECRET: ${{ secrets.BACKUP_GOOGLE_CLIENT_SECRET }}
+          BACKUP_GOOGLE_REFRESH_TOKEN: ${{ secrets.BACKUP_GOOGLE_REFRESH_TOKEN }}
+          BACKUP_FOLDER_NAME: ${{ vars.BACKUP_FOLDER_NAME || 'BECO BACKUPS' }}
+        run: pnpm backup:upload "$RUNNER_TEMP/out/backup.tar.gz.age" "$BACKUP_TAKEN_AT"
+
+      # Encrypted, so safe to keep here. Seven days is the fallback when
+      # Drive cannot be reached; Drive holds the 8 week history.
+      - name: Keep the archive as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_number }}
+          path: ${{ runner.temp }}/out/backup.tar.gz.age
+          retention-days: 7
+          if-no-files-found: ignore
