@@ -17,6 +17,17 @@ Brightex material.
 | M6 Launch | 3.5 | Not started |
 | M7 Brightex Studio | 3.5 | After launch, unbilled. Inside the dashboard per D9, gated per D42 |
 
+**Next task, from 1 December 2026: database backups to Beco's Drive. Built, awaiting setup.**
+Twice a week, Monday and Thursday 02:30 EAT, changed from nightly on Brown's call on 1
+December: `.github/workflows/backup.yml`, `tools/backup/dump.sh`, `pnpm backup:upload`, 56 days
+kept and the newest 4 always kept, encrypted with age into `BECO BACKUPS` in Beco's own Drive.
+Tested with stand-ins for `pg_dump`, `age` and Drive (`docs/TEST-COVERAGE.md`). Not yet run for
+real: it needs the one time setup in `docs/DEPLOYMENT.md` 3.13 (age key, OAuth client published
+to In production, refresh token, `production-backup` environment) and must be on `main` to run
+on schedule. Done means: a run puts a file in the Drive folder, it decrypts, a restore into a
+fresh project boots the storefront, and files past 56 days rotate out. The client documents in
+`docs/client/` say twice weekly and 8 weeks, matching.
+
 28 working days sequential, 26 calendar once M3 overlaps M2, against 20 available. The gap is
 6 days and is closed by staging the motion and taking the dashboard cuts below, accepting a
 one day slip rather than cutting into the storefront.
